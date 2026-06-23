@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: crust
+
+  # --- PostgreSQL (local Docker, see ../../docker-compose.yml) ---
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:bakery_db}
+    username: ${DB_USER:admin}
+    password: ${DB_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Skeleton phase: no entities yet, so nothing is created. Switch to a
+      # migration tool (Flyway/Liquibase) once schema design is approved.
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+  # --- Redis (local Docker) ---
+  # Redis 7 is available at the host/port below for when caching/session work
+  # begins. The Spring Data Redis starter is intentionally not yet on the
+  # classpath, so no connection is opened during the skeleton phase.
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8080
+
+# --- SpringDoc / Swagger UI ---
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
