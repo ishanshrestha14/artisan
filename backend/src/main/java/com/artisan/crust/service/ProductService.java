@@ -42,6 +42,9 @@ public class ProductService {
         p.setName(req.name());
         p.setSlug(slugService.generateUnique(req.name(), products::existsBySlug));
         applyWritableFields(p, req);
+        if (!StringUtils.hasText(p.getCurrency())) {
+            p.setCurrency("NPR");
+        }
         p.setCategory(requireCategory(req.categoryId()));
         Product saved = products.save(p);
         return ProductDetailResponse.from(saved, List.of());
