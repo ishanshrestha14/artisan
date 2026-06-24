@@ -11,9 +11,7 @@ spring:
 
   jpa:
     hibernate:
-      # Skeleton phase: no entities yet, so nothing is created. Switch to a
-      # migration tool (Flyway/Liquibase) once schema design is approved.
-      ddl-auto: none
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
