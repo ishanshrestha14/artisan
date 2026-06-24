@@ -34,3 +34,11 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+r2:
+  endpoint: ${R2_ENDPOINT:https://example-account.r2.cloudflarestorage.com}
+  region: ${R2_REGION:auto}
+  access-key: ${R2_ACCESS_KEY:test-access-key}
+  secret-key: ${R2_SECRET_KEY:test-secret-key}
+  bucket: ${R2_BUCKET:artisan-crust-dev}
+  public-base-url: ${R2_PUBLIC_BASE_URL:https://cdn.example.com}
