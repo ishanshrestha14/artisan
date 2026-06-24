@@ -20,7 +20,7 @@ class UsersSchemaTest extends AbstractIntegrationTest {
     @Test
     void usersTableHasExpectedColumns() {
         List<String> columns = jdbc.queryForList(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = 'users'",
+                "SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND table_schema = 'public'",
                 String.class);
         assertThat(columns).containsExactlyInAnyOrder(
                 "id", "email", "password_hash", "full_name",
@@ -29,9 +29,10 @@ class UsersSchemaTest extends AbstractIntegrationTest {
 
     @Test
     void emailMustBeUnique() {
-        jdbc.update("INSERT INTO users(email, password_hash) VALUES ('uniq@x.com','h')");
+        String email = "uniq-" + java.util.UUID.randomUUID() + "@x.com";
+        jdbc.update("INSERT INTO users(email, password_hash) VALUES (?, 'h')", email);
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO users(email, password_hash) VALUES ('uniq@x.com','h')"))
+                "INSERT INTO users(email, password_hash) VALUES (?, 'h')", email))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
