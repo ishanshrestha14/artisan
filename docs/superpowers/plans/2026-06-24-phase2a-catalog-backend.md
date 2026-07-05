@@ -1,6 +1,6 @@
 # Phase 2A: Catalog Backend Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build the REST catalog backend (public read + admin write) over the Phase 1 entities: categories, products, product images, and direct-to-R2 presigned image uploads.
 
@@ -64,7 +64,7 @@ Mapping is done via static `from(...)` factory methods on the response records (
   - `GlobalExceptionHandler` (`@RestControllerAdvice`) mapping exceptions → `ResponseEntity<ApiError>`.
   - `PagedResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages, boolean first, boolean last)` with static `from(Page<T>)`.
 
-- [ ] **Step 1: Write the failing test** (controller + handler)
+- [x] **Step 1: Write the failing test** (controller + handler)
 
 `ExceptionHandlingTestController.java` (test sources — exercises the handler without needing catalog endpoints):
 
@@ -160,14 +160,14 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=GlobalExceptionHandlerTest
 ```
 Expected: FAIL — compile error (`ResourceNotFoundException`, `ApiError`, handler don't exist).
 
-- [ ] **Step 3: Create `ResourceNotFoundException`**
+- [x] **Step 3: Create `ResourceNotFoundException`**
 
 ```java
 package com.artisan.crust.exception;
@@ -184,7 +184,7 @@ public class ResourceNotFoundException extends RuntimeException {
 }
 ```
 
-- [ ] **Step 4: Create `ApiError`**
+- [x] **Step 4: Create `ApiError`**
 
 ```java
 package com.artisan.crust.exception;
@@ -204,7 +204,7 @@ public record ApiError(
 }
 ```
 
-- [ ] **Step 5: Create `GlobalExceptionHandler`**
+- [x] **Step 5: Create `GlobalExceptionHandler`**
 
 ```java
 package com.artisan.crust.exception;
@@ -266,7 +266,7 @@ public class GlobalExceptionHandler {
 }
 ```
 
-- [ ] **Step 6: Create `PagedResponse`**
+- [x] **Step 6: Create `PagedResponse`**
 
 ```java
 package com.artisan.crust.dto;
@@ -291,14 +291,14 @@ public record PagedResponse<T>(
 }
 ```
 
-- [ ] **Step 7: Run the test to verify it passes**
+- [x] **Step 7: Run the test to verify it passes**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=GlobalExceptionHandlerTest
 ```
 Expected: PASS (4 tests).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -319,7 +319,7 @@ git commit -m "feat(api): add global exception handler, ApiError, PagedResponse"
   - `String slugify(String name)`
   - `String generateUnique(String name, java.util.function.Predicate<String> slugExists)` — slugifies then suffixes `-1`, `-2`, … until `slugExists` returns false.
 
-- [ ] **Step 1: Write the failing test** (pure unit, no Spring)
+- [x] **Step 1: Write the failing test** (pure unit, no Spring)
 
 `SlugServiceTest.java`:
 
@@ -364,14 +364,14 @@ class SlugServiceTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=SlugServiceTest
 ```
 Expected: FAIL — `SlugService` does not exist.
 
-- [ ] **Step 3: Create `SlugService`**
+- [x] **Step 3: Create `SlugService`**
 
 ```java
 package com.artisan.crust.service;
@@ -413,14 +413,14 @@ public class SlugService {
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=SlugServiceTest
 ```
 Expected: PASS (5 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -452,7 +452,7 @@ git commit -m "feat(catalog): add SlugService with collision-safe slug generatio
   - `PresignResponse(String objectKey, String uploadUrl, String publicUrl, long expiresInSeconds)`.
   - `StorageService.presignUpload(PresignRequest) -> PresignResponse` (throws `IllegalArgumentException` on disallowed content type).
 
-- [ ] **Step 1: Add AWS SDK to `backend/pom.xml`**
+- [x] **Step 1: Add AWS SDK to `backend/pom.xml`**
 
 Add a `<dependencyManagement>` block (place it directly before `<dependencies>`):
 
@@ -479,7 +479,7 @@ And add this dependency inside `<dependencies>`:
 		</dependency>
 ```
 
-- [ ] **Step 2: Add R2 config to `application.yml`**
+- [x] **Step 2: Add R2 config to `application.yml`**
 
 Append at the root level (dummy defaults let the context start in tests/local; presigning is local):
 
@@ -493,7 +493,7 @@ r2:
   public-base-url: ${R2_PUBLIC_BASE_URL:https://cdn.example.com}
 ```
 
-- [ ] **Step 3: Write the failing tests**
+- [x] **Step 3: Write the failing tests**
 
 `StorageServiceTest.java`:
 
@@ -596,14 +596,14 @@ class UploadControllerTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 4: Run the tests to verify they fail**
+- [x] **Step 4: Run the tests to verify they fail**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=StorageServiceTest,UploadControllerTest
 ```
 Expected: FAIL — config/DTOs/service/controller don't exist.
 
-- [ ] **Step 5: Create `R2Properties`**
+- [x] **Step 5: Create `R2Properties`**
 
 ```java
 package com.artisan.crust.config;
@@ -621,7 +621,7 @@ public record R2Properties(
 }
 ```
 
-- [ ] **Step 6: Create `StorageConfig`**
+- [x] **Step 6: Create `StorageConfig`**
 
 ```java
 package com.artisan.crust.config;
@@ -654,7 +654,7 @@ public class StorageConfig {
 }
 ```
 
-- [ ] **Step 7: Create `PresignRequest` and `PresignResponse`**
+- [x] **Step 7: Create `PresignRequest` and `PresignResponse`**
 
 ```java
 package com.artisan.crust.dto;
@@ -670,7 +670,7 @@ package com.artisan.crust.dto;
 public record PresignResponse(String objectKey, String uploadUrl, String publicUrl, long expiresInSeconds) {}
 ```
 
-- [ ] **Step 8: Create `StorageService`**
+- [x] **Step 8: Create `StorageService`**
 
 ```java
 package com.artisan.crust.service;
@@ -730,7 +730,7 @@ public class StorageService {
 }
 ```
 
-- [ ] **Step 9: Create `UploadController`**
+- [x] **Step 9: Create `UploadController`**
 
 ```java
 package com.artisan.crust.controller.admin;
@@ -758,14 +758,14 @@ public class UploadController {
 }
 ```
 
-- [ ] **Step 10: Run the tests to verify they pass**
+- [x] **Step 10: Run the tests to verify they pass**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=StorageServiceTest,UploadControllerTest
 ```
 Expected: PASS (4 tests).
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -794,7 +794,7 @@ git commit -m "feat(catalog): add R2 presigned upload endpoint"
   - `CategoryResponse(Long id, String name, String slug, String description, String imageUrl, boolean active, Instant createdAt, Instant updatedAt)` + static `from(Category)`.
   - `CategoryService`: `create`, `update(Long,…)`, `softDelete(Long)`, `getActiveBySlug(String)`, `listActive(Pageable)`, `listAll(Pageable)`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `CategoryApiTest.java`:
 
@@ -888,14 +888,14 @@ class CategoryApiTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=CategoryApiTest
 ```
 Expected: FAIL — repository/DTOs/service/controllers don't exist.
 
-- [ ] **Step 3: Create `CategoryRepository`**
+- [x] **Step 3: Create `CategoryRepository`**
 
 ```java
 package com.artisan.crust.repository;
@@ -917,7 +917,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 }
 ```
 
-- [ ] **Step 4: Create `CategoryRequest` and `CategoryResponse`**
+- [x] **Step 4: Create `CategoryRequest` and `CategoryResponse`**
 
 ```java
 package com.artisan.crust.dto;
@@ -956,7 +956,7 @@ public record CategoryResponse(
 }
 ```
 
-- [ ] **Step 5: Create `CategoryService`**
+- [x] **Step 5: Create `CategoryService`**
 
 ```java
 package com.artisan.crust.service;
@@ -1031,7 +1031,7 @@ public class CategoryService {
 }
 ```
 
-- [ ] **Step 6: Create `CategoryController` (public)**
+- [x] **Step 6: Create `CategoryController` (public)**
 
 ```java
 package com.artisan.crust.controller;
@@ -1064,7 +1064,7 @@ public class CategoryController {
 }
 ```
 
-- [ ] **Step 7: Create `AdminCategoryController`**
+- [x] **Step 7: Create `AdminCategoryController`**
 
 ```java
 package com.artisan.crust.controller.admin;
@@ -1112,14 +1112,14 @@ public class AdminCategoryController {
 }
 ```
 
-- [ ] **Step 8: Run the test to verify it passes**
+- [x] **Step 8: Run the test to verify it passes**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=CategoryApiTest
 ```
 Expected: PASS (7 tests).
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -1154,7 +1154,7 @@ git commit -m "feat(catalog): add category CRUD (public read + admin write, soft
   - `ProductRequest(...)`, `ProductSummaryResponse(...)`, `ProductDetailResponse(...)`.
   - `ProductService`: `create`, `update`, `softDelete`, `getActiveDetailBySlug`, `listPublic(categorySlug, q, Pageable)`, `listAdmin(categoryId, q, Pageable)`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `ProductApiTest.java`:
 
@@ -1268,14 +1268,14 @@ class ProductApiTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=ProductApiTest
 ```
 Expected: FAIL — product layer doesn't exist.
 
-- [ ] **Step 3: Create repositories**
+- [x] **Step 3: Create repositories**
 
 `ProductRepository.java`:
 
@@ -1349,7 +1349,7 @@ public final class ProductSpecifications {
 }
 ```
 
-- [ ] **Step 4: Create the product DTOs**
+- [x] **Step 4: Create the product DTOs**
 
 `ProductImageResponse.java`:
 
@@ -1456,7 +1456,7 @@ public record ProductDetailResponse(
 }
 ```
 
-- [ ] **Step 5: Create `ProductService`**
+- [x] **Step 5: Create `ProductService`**
 
 ```java
 package com.artisan.crust.service;
@@ -1588,7 +1588,7 @@ public class ProductService {
 }
 ```
 
-- [ ] **Step 6: Create `ProductController` (public)**
+- [x] **Step 6: Create `ProductController` (public)**
 
 ```java
 package com.artisan.crust.controller;
@@ -1625,7 +1625,7 @@ public class ProductController {
 }
 ```
 
-- [ ] **Step 7: Create `AdminProductController`**
+- [x] **Step 7: Create `AdminProductController`**
 
 ```java
 package com.artisan.crust.controller.admin;
@@ -1677,14 +1677,14 @@ public class AdminProductController {
 }
 ```
 
-- [ ] **Step 8: Run the test to verify it passes**
+- [x] **Step 8: Run the test to verify it passes**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=ProductApiTest
 ```
 Expected: PASS (6 tests).
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -1708,7 +1708,7 @@ git commit -m "feat(catalog): add product CRUD with filtering, search, and detai
   - `ProductImageRequest(@NotBlank String url, @Size(max=200) String altText, int sortOrder, boolean primary)`.
   - `ProductImageService`: `addImage(Long productId, ProductImageRequest)`, `updateImage(Long productId, Long imageId, ProductImageRequest)`, `deleteImage(Long productId, Long imageId)`, all returning/aware of `ProductImageResponse`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `ProductImageApiTest.java`:
 
@@ -1817,14 +1817,14 @@ class ProductImageApiTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=ProductImageApiTest
 ```
 Expected: FAIL — image DTO/service/controller don't exist.
 
-- [ ] **Step 3: Create `ProductImageRequest`**
+- [x] **Step 3: Create `ProductImageRequest`**
 
 ```java
 package com.artisan.crust.dto;
@@ -1840,7 +1840,7 @@ public record ProductImageRequest(
 }
 ```
 
-- [ ] **Step 4: Create `ProductImageService`**
+- [x] **Step 4: Create `ProductImageService`**
 
 ```java
 package com.artisan.crust.service;
@@ -1919,7 +1919,7 @@ public class ProductImageService {
 }
 ```
 
-- [ ] **Step 5: Create `AdminProductImageController`**
+- [x] **Step 5: Create `AdminProductImageController`**
 
 ```java
 package com.artisan.crust.controller.admin;
@@ -1961,21 +1961,21 @@ public class AdminProductImageController {
 }
 ```
 
-- [ ] **Step 6: Run the test to verify it passes**
+- [x] **Step 6: Run the test to verify it passes**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test -Dtest=ProductImageApiTest
 ```
 Expected: PASS (5 tests).
 
-- [ ] **Step 7: Run the full suite**
+- [x] **Step 7: Run the full suite**
 
 ```bash
 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw test
 ```
 Expected: PASS — all Phase 1 + Phase 2A tests green.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel

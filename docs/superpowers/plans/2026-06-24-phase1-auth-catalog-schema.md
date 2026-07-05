@@ -1,6 +1,8 @@
 # Phase 1 Schema (Auth & Catalog) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **✅ COMPLETED (2026-06-24)** — all tasks implemented and merged to `main` (through commit `c2ea41b`). Full suite 13/13 green. Checkboxes below reconciled against git history on 2026-07-06.
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Create the Phase 1 PostgreSQL schema (users, categories, products, product_images) via Flyway migrations and matching JPA entities, verified by Testcontainers integration tests with Hibernate `ddl-auto=validate`.
 
@@ -64,7 +66,7 @@ Frequent commits require a git repo at the repo root. Currently only `/frontend`
 - Create: `/.gitignore`
 - Remove: `/frontend/.git`
 
-- [ ] **Step 1: Initialize root repo and remove the nested one**
+- [x] **Step 1: Initialize root repo and remove the nested one**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -72,7 +74,7 @@ rm -rf frontend/.git
 git init
 ```
 
-- [ ] **Step 2: Create root `.gitignore`**
+- [x] **Step 2: Create root `.gitignore`**
 
 ```gitignore
 # Java / Maven
@@ -96,7 +98,7 @@ npm-debug.log*
 .env.local
 ```
 
-- [ ] **Step 3: First commit (skeleton as-is)**
+- [x] **Step 3: First commit (skeleton as-is)**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -119,7 +121,7 @@ git commit -m "chore: initialize monorepo (backend + frontend skeleton)"
 - Produces: `AbstractIntegrationTest` (abstract `@SpringBootTest` base with a shared `postgres:16` container wired via `@DynamicPropertySource`). All later test classes extend it.
 - Produces: `users` table with columns `id, email, password_hash, full_name, role, enabled, created_at, updated_at`; `set_updated_at()` trigger function; trigger `trg_users_set_updated_at`.
 
-- [ ] **Step 1: Add dependencies to `backend/pom.xml`**
+- [x] **Step 1: Add dependencies to `backend/pom.xml`**
 
 Add inside `<dependencies>` (Flyway versions are managed by the Spring Boot parent; Testcontainers versions by Spring Boot's managed Testcontainers BOM):
 
@@ -146,7 +148,7 @@ Add inside `<dependencies>` (Flyway versions are managed by the Spring Boot pare
 		</dependency>
 ```
 
-- [ ] **Step 2: Create `AbstractIntegrationTest`**
+- [x] **Step 2: Create `AbstractIntegrationTest`**
 
 `backend/src/test/java/com/artisan/crust/AbstractIntegrationTest.java`:
 
@@ -182,7 +184,7 @@ public abstract class AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 3: Make the generated context test use the harness**
+- [x] **Step 3: Make the generated context test use the harness**
 
 Replace `backend/src/test/java/com/artisan/crust/CrustApplicationTests.java` with:
 
@@ -199,7 +201,7 @@ class CrustApplicationTests extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 4: Write the failing users schema test**
+- [x] **Step 4: Write the failing users schema test**
 
 `backend/src/test/java/com/artisan/crust/schema/UsersSchemaTest.java`:
 
@@ -261,7 +263,7 @@ class UsersSchemaTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 5: Run the test to verify it fails**
+- [x] **Step 5: Run the test to verify it fails**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -269,7 +271,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: FAIL — Flyway finds no migrations, so queries fail with `relation "users" does not exist`.
 
-- [ ] **Step 6: Create the V1 migration**
+- [x] **Step 6: Create the V1 migration**
 
 `backend/src/main/resources/db/migration/V1__create_users.sql`:
 
@@ -301,7 +303,7 @@ CREATE TRIGGER trg_users_set_updated_at
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
 
-- [ ] **Step 7: Run the test to verify it passes**
+- [x] **Step 7: Run the test to verify it passes**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -309,7 +311,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: PASS (4 tests green).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -332,7 +334,7 @@ git commit -m "feat(db): add Testcontainers harness and users migration (V1)"
 - Consumes: `users` table (Task 1); `AbstractIntegrationTest` (Task 1).
 - Produces: `BaseEntity` (`Long getId()`, `Instant getCreatedAt()`, `Instant getUpdatedAt()`); `Role { CUSTOMER, ADMIN, STAFF }`; `User` entity with `email`, `passwordHash`, `fullName`, `role`, `enabled`.
 
-- [ ] **Step 1: Switch Hibernate to validate**
+- [x] **Step 1: Switch Hibernate to validate**
 
 In `backend/src/main/resources/application.yml`, change the `ddl-auto` line under `spring.jpa.hibernate` from `none` to `validate`:
 
@@ -342,7 +344,7 @@ In `backend/src/main/resources/application.yml`, change the `ddl-auto` line unde
       ddl-auto: validate
 ```
 
-- [ ] **Step 2: Write the failing entity test**
+- [x] **Step 2: Write the failing entity test**
 
 `backend/src/test/java/com/artisan/crust/entity/UserEntityTest.java`:
 
@@ -383,7 +385,7 @@ class UserEntityTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 3: Run the test to verify it fails**
+- [x] **Step 3: Run the test to verify it fails**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -391,7 +393,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: FAIL — compilation error: `User` / `Role` do not exist.
 
-- [ ] **Step 4: Create `BaseEntity`**
+- [x] **Step 4: Create `BaseEntity`**
 
 `backend/src/main/java/com/artisan/crust/entity/BaseEntity.java`:
 
@@ -424,7 +426,7 @@ public abstract class BaseEntity {
 }
 ```
 
-- [ ] **Step 5: Create `Role`**
+- [x] **Step 5: Create `Role`**
 
 `backend/src/main/java/com/artisan/crust/entity/Role.java`:
 
@@ -436,7 +438,7 @@ public enum Role {
 }
 ```
 
-- [ ] **Step 6: Create `User`**
+- [x] **Step 6: Create `User`**
 
 `backend/src/main/java/com/artisan/crust/entity/User.java`:
 
@@ -475,7 +477,7 @@ public class User extends BaseEntity {
 }
 ```
 
-- [ ] **Step 7: Run the test to verify it passes**
+- [x] **Step 7: Run the test to verify it passes**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -483,7 +485,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: PASS. (Context starts with `ddl-auto=validate`, proving the `User` mapping matches the `users` table.)
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -503,7 +505,7 @@ git commit -m "feat(entity): add User/Role/BaseEntity and enable Hibernate valid
 - Consumes: `set_updated_at()` (Task 1).
 - Produces: tables `categories`, `products`, `product_images` with FKs (`products.category_id` RESTRICT, `product_images.product_id` CASCADE), checks (`price >= 0`, `stock_quantity >= 0`), `currency` default `'NPR'`, indexes, and a partial unique index allowing at most one primary image per product.
 
-- [ ] **Step 1: Write the failing catalog schema test**
+- [x] **Step 1: Write the failing catalog schema test**
 
 `backend/src/test/java/com/artisan/crust/schema/CatalogSchemaTest.java`:
 
@@ -597,7 +599,7 @@ class CatalogSchemaTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -605,7 +607,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: FAIL — `relation "categories" does not exist`.
 
-- [ ] **Step 3: Create the V2 migration**
+- [x] **Step 3: Create the V2 migration**
 
 `backend/src/main/resources/db/migration/V2__create_catalog.sql`:
 
@@ -671,7 +673,7 @@ CREATE UNIQUE INDEX uq_product_images_one_primary
     ON product_images (product_id) WHERE is_primary;
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -679,7 +681,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: PASS (6 tests green).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
@@ -701,7 +703,7 @@ git commit -m "feat(db): add catalog migration (categories, products, product_im
 - Consumes: catalog tables (Task 3); `BaseEntity` (Task 2).
 - Produces: `Category` (`name`, `slug`, `description`, `imageUrl`, `active`), `Product` (`name`, `slug`, `description`, `price: BigDecimal`, `currency`, `category: Category`, `stockQuantity`, `ingredients`, `allergens`, `active`, `images: List<ProductImage>`), `ProductImage` (`product`, `url`, `altText`, `sortOrder`, `primary`).
 
-- [ ] **Step 1: Write the failing catalog entity test**
+- [x] **Step 1: Write the failing catalog entity test**
 
 `backend/src/test/java/com/artisan/crust/entity/CatalogEntityTest.java`:
 
@@ -758,7 +760,7 @@ class CatalogEntityTest extends AbstractIntegrationTest {
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -766,7 +768,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: FAIL — compilation error: `Category` / `Product` / `ProductImage` do not exist.
 
-- [ ] **Step 3: Create `Category`**
+- [x] **Step 3: Create `Category`**
 
 `backend/src/main/java/com/artisan/crust/entity/Category.java`:
 
@@ -802,7 +804,7 @@ public class Category extends BaseEntity {
 }
 ```
 
-- [ ] **Step 4: Create `Product`**
+- [x] **Step 4: Create `Product`**
 
 `backend/src/main/java/com/artisan/crust/entity/Product.java`:
 
@@ -866,7 +868,7 @@ public class Product extends BaseEntity {
 }
 ```
 
-- [ ] **Step 5: Create `ProductImage`**
+- [x] **Step 5: Create `ProductImage`**
 
 `backend/src/main/java/com/artisan/crust/entity/ProductImage.java`:
 
@@ -921,7 +923,7 @@ public class ProductImage {
 }
 ```
 
-- [ ] **Step 6: Run the test to verify it passes**
+- [x] **Step 6: Run the test to verify it passes**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -929,7 +931,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: PASS. Hibernate `validate` confirms all three entities match the catalog schema.
 
-- [ ] **Step 7: Run the full test suite**
+- [x] **Step 7: Run the full test suite**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel/backend
@@ -937,7 +939,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./mvnw 
 ```
 Expected: PASS — `CrustApplicationTests`, `UsersSchemaTest`, `UserEntityTest`, `CatalogSchemaTest`, `CatalogEntityTest` all green.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 cd /Users/ishanshrestha/projects/java/pumpernickel
