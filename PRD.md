@@ -1,7 +1,11 @@
 **Project Name:** The Artisan Crust (E-Commerce & Management Platform)  
-**Document Version:** 1.0  
-**Date:** June 24, 2026  
+**Document Version:** 1.1  
+**Date:** July 6, 2026 (v1.0: June 24, 2026)  
 **Author:** Ishan Shrestha
+
+> **v1.1 changelog:** Aligned tech stack, storage, deployment, and schema sections with
+> decisions recorded in `CLAUDE.md` / `DEPLOYMENT.md` and the implemented Phase 1–2A
+> code. Re-baselined the roadmap. No new product decisions.
 
 ---
 
@@ -41,7 +45,7 @@ To build a comprehensive, full-stack web application for a modern bakery that pr
 3. User proceeds to checkout -> Enters delivery address -> **Selects Delivery Date & 
    Time Slot**.
 4. User applies promo code (optional) -> Selects payment method.
-5. Payment processed -> Order confirmed -> Email/SMS receipt sent.
+5. Payment processed -> Order confirmed -> Email receipt sent. (SMS: see §9 Future Enhancements.)
 
 ### 3.2 Custom Cake Order Flow
 
@@ -59,6 +63,10 @@ To build a comprehensive, full-stack web application for a modern bakery that pr
 3. Baker finishes -> Admin changes status to "Ready for Delivery/Pickup".
 4. Admin assigns a delivery driver (if applicable) -> Status changes to "Out for Delivery".
 5. Driver completes delivery -> Status changes to "Delivered".
+
+> Status names above are indicative. The authoritative order-status enum — and its
+> interplay with payment status and custom-cake approval — will be finalized in the
+> orders-phase design spec.
 
 ---
 
@@ -107,7 +115,7 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 ### 6.1 Backend
 
-- **Language:** Java 17 or 21
+- **Language:** Java 21 (LTS)
 - **Framework:** Spring Boot 3.x
 - **Security:** Spring Security, JWT (JSON Web Tokens), OAuth2 (optional for social login)
 - **Data Access:** Spring Data JPA, Hibernate
@@ -116,8 +124,9 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 ### 6.2 Frontend
 
-- **Client Storefront:** Next.js (React) - _Chosen for SEO and fast initial loads._
-- **Admin Dashboard:** React.js (Vite) + Tailwind CSS + Shadcn UI.
+- **Single Next.js 14+ (App Router) app** serving both the customer storefront and the
+  admin dashboard - _SEO + fast initial loads for the storefront, one codebase to maintain._
+- **Language & styling:** TypeScript (strict), Tailwind CSS, shadcn/ui components.
 - **State Management:** Zustand or Redux Toolkit (Client), React Query (Server state fetching).
 - **Charts (Admin):** Recharts or Chart.js.
 
@@ -125,7 +134,9 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 - **Database:** PostgreSQL (Relational data integrity is crucial for orders/payments).
 - **Caching:** Redis (For caching product catalogs and managing session/cart data).
-- **File Storage:** AWS S3 or Cloudinary (For storing product images and custom cake reference photos).
+- **File Storage:** Cloudflare R2 (S3-compatible; the AWS S3 SDK works unchanged) for
+  product images and custom cake reference photos. _Implemented in Phase 2A via
+  presigned direct-to-R2 uploads._
 
 ### 6.4 DevOps & Tools
 
@@ -137,13 +148,17 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 ## 7. High-Level Database Schema (Core Entities)
 
-- **Users:** `id`, `email`, `password_hash`, `role` (CUSTOMER, ADMIN, STAFF), `created_at`.
-- **Products:** `id`, `name`, `description`, `price`, `category_id`, `stock_quantity`, `image_urls`, `is_active`.
-- **Categories:** `id`, `name`, `slug`, `image_url`.
+- **Users:** `id`, `email` (unique, stored lowercase), `password_hash`, `full_name`, `role` (CUSTOMER, ADMIN, STAFF), `enabled`, `created_at`, `updated_at`. _(Implemented — Flyway V1.)_
+- **Products:** `id`, `name`, `slug`, `description`, `price`, `currency` (default `NPR`), `category_id`, `stock_quantity`, `ingredients`, `allergens`, `is_active`, `created_at`, `updated_at`. _(Implemented — Flyway V2.)_
+- **Categories:** `id`, `name`, `slug`, `description`, `image_url`, `is_active`, `created_at`, `updated_at`. _(Implemented — Flyway V2.)_
+- **Product_Images:** `id`, `product_id`, `url`, `alt_text`, `sort_order`, `is_primary`, `created_at`. _(Implemented — Flyway V2; replaces the earlier `image_urls` array idea.)_
 - **Orders:** `id`, `user_id`, `total_amount`, `status` (PENDING, BAKING, READY, DELIVERED, CANCELLED), `delivery_date`, `delivery_time_slot`, `shipping_address`, `payment_status`.
 - **Order_Items:** `id`, `order_id`, `product_id`, `quantity`, `unit_price`.
 - **Custom_Cake_Requests:** `id`, `order_id`, `size`, `flavor`, `filling`, `message`, `reference_image_url`, `admin_notes`, `approval_status`.
 - **Time_Slots:** `id`, `date`, `start_time`, `end_time`, `max_capacity`, `current_bookings`.
+
+> Orders, Order_Items, Custom_Cake_Requests, and Time_Slots above are indicative only —
+> their final design lands in the corresponding phase specs.
 
 ---
 
@@ -151,10 +166,10 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 ### Phase 1: Foundation & Core Catalog (Weeks 1-3)
 
-- Setup Spring Boot project, PostgreSQL, and Docker.
-- Implement User Authentication (JWT) and Role-Based Access Control.
-- Build Product and Category CRUD APIs.
-- Develop the Client-side Home page and Product Catalog (with search/filter).
+- ✅ Setup Spring Boot project, PostgreSQL, and Docker. _(Shipped 2026-06-24.)_
+- ⏳ Implement User Authentication (JWT) and Role-Based Access Control. _(In progress — Phase 2B spec approved 2026-07-06.)_
+- ✅ Build Product and Category CRUD APIs. _(Shipped 2026-06-24 as "Phase 2A", including product-image management and R2 presigned uploads pulled forward from Phase 3.)_
+- ⏳ Develop the Client-side Home page and Product Catalog (with search/filter).
 
 ### Phase 2: Cart, Checkout & Order Management (Weeks 4-6)
 
@@ -166,7 +181,7 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 ### Phase 3: Advanced Bakery Features (Weeks 7-9)
 
 - Develop the Custom Cake Builder UI and backend logic.
-- Implement AWS S3 / Cloudinary integration for image uploads.
+- ✅ Implement image-upload storage integration. _(Done early: Cloudflare R2 presigned uploads, Phase 2A.)_
 - Build the Admin "Custom Cake Approval" queue.
 - Implement Email notifications (Order confirmation, Status updates) using Spring Boot Mail / SendGrid.
 
@@ -174,9 +189,9 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 - Build Admin Analytics dashboard (Sales charts, top products).
 - Implement Redis caching for the product catalog.
-- Write unit and integration tests (JUnit, Mockito).
+- Testing is continuous (TDD with JUnit + Testcontainers since Phase 1), not deferred to this phase.
 - Setup CI/CD pipeline via GitHub Actions.
-- Deploy Backend to AWS EC2 / Render, Frontend to Vercel / Netlify, and DB to AWS RDS / Supabase.
+- Deploy per `DEPLOYMENT.md`: Hetzner VPS (Docker: Spring Boot + Nginx + self-hosted PostgreSQL), frontend on Vercel/Cloudflare Pages, Cloudflare CDN/SSL in front.
 
 ---
 
