@@ -15,7 +15,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, AdminBootstrapProperties.class})
 public class JwtConfig {
 
     private static SecretKey key(JwtProperties props) {

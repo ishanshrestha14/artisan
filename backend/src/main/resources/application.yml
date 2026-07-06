@@ -48,3 +48,9 @@ security:
     # HS256 secret, must be >= 32 bytes. Override in prod via JWT_SECRET.
     secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
     expiry: ${JWT_EXPIRY:24h}
+
+admin:
+  bootstrap:
+    # When both are set, an ADMIN user is created (or an existing user promoted) at startup.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
