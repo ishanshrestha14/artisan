@@ -48,6 +48,7 @@ class ProductImageApiTest extends AbstractIntegrationTest {
 
     private long addImage(boolean primary, String url) throws Exception {
         String body = mvc.perform(post("/api/v1/admin/products/" + productId + "/images")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"" + url + "\",\"primary\":" + primary + ",\"sortOrder\":0}"))
                 .andExpect(status().isCreated())
@@ -78,7 +79,7 @@ class ProductImageApiTest extends AbstractIntegrationTest {
     @Test
     void deleteImageRemovesItFromDetail() throws Exception {
         long id = addImage(false, "https://cdn.example.com/a.jpg");
-        mvc.perform(delete("/api/v1/admin/products/" + productId + "/images/" + id))
+        mvc.perform(delete("/api/v1/admin/products/" + productId + "/images/" + id).with(adminJwt()))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/products/choco-cake"))
                 .andExpect(jsonPath("$.images.length()").value(0));
@@ -87,6 +88,7 @@ class ProductImageApiTest extends AbstractIntegrationTest {
     @Test
     void addImageToUnknownProductReturns404() throws Exception {
         mvc.perform(post("/api/v1/admin/products/99999/images")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"https://cdn.example.com/a.jpg\",\"sortOrder\":0}"))
                 .andExpect(status().isNotFound());
@@ -95,6 +97,7 @@ class ProductImageApiTest extends AbstractIntegrationTest {
     @Test
     void blankUrlReturns400() throws Exception {
         mvc.perform(post("/api/v1/admin/products/" + productId + "/images")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"url\":\"\",\"sortOrder\":0}"))
                 .andExpect(status().isBadRequest());

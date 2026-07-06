@@ -19,6 +19,7 @@ class UploadControllerTest extends AbstractIntegrationTest {
     @Test
     void presignEndpointReturnsUrls() throws Exception {
         mvc.perform(post("/api/v1/admin/uploads/presign")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"contentType\":\"image/jpeg\",\"originalFileName\":\"a.jpg\"}"))
                 .andExpect(status().isOk())
@@ -31,6 +32,7 @@ class UploadControllerTest extends AbstractIntegrationTest {
     @Test
     void presignRejectsBadContentTypeWith400() throws Exception {
         mvc.perform(post("/api/v1/admin/uploads/presign")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"contentType\":\"application/pdf\"}"))
                 .andExpect(status().isBadRequest());

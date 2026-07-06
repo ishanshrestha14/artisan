@@ -25,6 +25,7 @@ class CategoryApiTest extends AbstractIntegrationTest {
 
     private String create(String name) throws Exception {
         return mvc.perform(post("/api/v1/admin/categories")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
@@ -34,6 +35,7 @@ class CategoryApiTest extends AbstractIntegrationTest {
     @Test
     void createGeneratesSlugAndReturns201() throws Exception {
         mvc.perform(post("/api/v1/admin/categories")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Sourdough Breads\"}"))
                 .andExpect(status().isCreated())
@@ -45,6 +47,7 @@ class CategoryApiTest extends AbstractIntegrationTest {
     void duplicateNameGetsSuffixedSlug() throws Exception {
         create("Pastries");
         mvc.perform(post("/api/v1/admin/categories")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Pastries\"}"))
                 .andExpect(status().isCreated())
@@ -54,6 +57,7 @@ class CategoryApiTest extends AbstractIntegrationTest {
     @Test
     void blankNameReturns400() throws Exception {
         mvc.perform(post("/api/v1/admin/categories")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -73,11 +77,11 @@ class CategoryApiTest extends AbstractIntegrationTest {
         String body = create("Cookies");
         long id = com.jayway.jsonpath.JsonPath.parse(body).read("$.id", Integer.class);
 
-        mvc.perform(delete("/api/v1/admin/categories/" + id)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/admin/categories/" + id).with(adminJwt())).andExpect(status().isNoContent());
 
         mvc.perform(get("/api/v1/categories/cookies")).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/categories")).andExpect(jsonPath("$.totalElements").value(0));
-        mvc.perform(get("/api/v1/admin/categories")).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/v1/admin/categories").with(adminJwt())).andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test

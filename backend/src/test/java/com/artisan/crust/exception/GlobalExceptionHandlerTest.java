@@ -19,7 +19,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
 
     @Test
     void notFoundReturns404ApiError() throws Exception {
-        mvc.perform(get("/test-errors/not-found"))
+        mvc.perform(get("/test-errors/not-found").with(adminJwt()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.error").value("Not Found"))
@@ -31,6 +31,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
     @Test
     void validationReturns400WithFieldErrors() throws Exception {
         mvc.perform(post("/test-errors/validate")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
@@ -42,6 +43,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
     @Test
     void malformedJsonReturns400() throws Exception {
         mvc.perform(post("/test-errors/validate")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ not json"))
                 .andExpect(status().isBadRequest())
@@ -50,7 +52,7 @@ class GlobalExceptionHandlerTest extends AbstractIntegrationTest {
 
     @Test
     void illegalArgumentReturns400() throws Exception {
-        mvc.perform(get("/test-errors/bad-arg"))
+        mvc.perform(get("/test-errors/bad-arg").with(adminJwt()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("bad input"));
     }

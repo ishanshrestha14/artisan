@@ -35,6 +35,7 @@ class ProductApiTest extends AbstractIntegrationTest {
 
     private String createProduct(String name, String price) throws Exception {
         return mvc.perform(post("/api/v1/admin/products")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\",\"price\":" + price
                                 + ",\"categoryId\":" + categoryId + ",\"stockQuantity\":5}"))
@@ -45,6 +46,7 @@ class ProductApiTest extends AbstractIntegrationTest {
     @Test
     void createGeneratesSlugAndDefaultsCurrency() throws Exception {
         mvc.perform(post("/api/v1/admin/products")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Country Loaf\",\"price\":450.00,\"categoryId\":"
                                 + categoryId + ",\"stockQuantity\":10}"))
@@ -56,6 +58,7 @@ class ProductApiTest extends AbstractIntegrationTest {
     @Test
     void createWithUnknownCategoryReturns400() throws Exception {
         mvc.perform(post("/api/v1/admin/products")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"X\",\"price\":1.00,\"categoryId\":99999,\"stockQuantity\":1}"))
                 .andExpect(status().isBadRequest());
@@ -64,6 +67,7 @@ class ProductApiTest extends AbstractIntegrationTest {
     @Test
     void negativePriceReturns400() throws Exception {
         mvc.perform(post("/api/v1/admin/products")
+                        .with(adminJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"X\",\"price\":-1,\"categoryId\":" + categoryId + ",\"stockQuantity\":1}"))
                 .andExpect(status().isBadRequest());
@@ -98,10 +102,10 @@ class ProductApiTest extends AbstractIntegrationTest {
         String body = createProduct("Pretzel", "120.00");
         long id = com.jayway.jsonpath.JsonPath.parse(body).read("$.id", Integer.class);
 
-        mvc.perform(delete("/api/v1/admin/products/" + id)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/admin/products/" + id).with(adminJwt())).andExpect(status().isNoContent());
 
         mvc.perform(get("/api/v1/products/pretzel")).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/products")).andExpect(jsonPath("$.totalElements").value(0));
-        mvc.perform(get("/api/v1/admin/products")).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/v1/admin/products").with(adminJwt())).andExpect(jsonPath("$.totalElements").value(1));
     }
 }
