@@ -10,6 +10,7 @@ import com.artisan.crust.exception.EmailAlreadyRegisteredException;
 import com.artisan.crust.exception.InvalidCredentialsException;
 import com.artisan.crust.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +55,14 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
         return toAuthResponse(user);
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse currentUser(Jwt jwt) {
+        Long id = Long.valueOf(jwt.getSubject());
+        return users.findById(id)
+                .map(UserResponse::from)
+                .orElseThrow(InvalidCredentialsException::new);
     }
 
     /** Emails are stored and matched lowercase (citext was dropped in Phase 1). */

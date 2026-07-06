@@ -126,4 +126,40 @@ class AuthApiTest extends AbstractIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid credentials"));
     }
+
+    @Test
+    void meReturnsCurrentUser() throws Exception {
+        String body = register("me@x.com", "password123");
+        String token = com.jayway.jsonpath.JsonPath.read(body, "$.token");
+        mvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("me@x.com"))
+                .andExpect(jsonPath("$.fullName").value("Test User"))
+                .andExpect(jsonPath("$.role").value("CUSTOMER"));
+    }
+
+    @Test
+    void meWithoutTokenReturns401ApiError() throws Exception {
+        mvc.perform(get("/api/v1/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void meWithGarbageTokenReturns401() throws Exception {
+        mvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer not-a-jwt"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void meForDeletedUserReturns401() throws Exception {
+        String body = register("gone@x.com", "password123");
+        String token = com.jayway.jsonpath.JsonPath.read(body, "$.token");
+        users.deleteAll();
+        mvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
 }
