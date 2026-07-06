@@ -21,11 +21,14 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    /** Valid hash compared against when the email is unknown, to equalize login timing. */
+    private final String dummyHash;
 
     public AuthService(UserRepository users, PasswordEncoder passwordEncoder, TokenService tokenService) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
+        this.dummyHash = passwordEncoder.encode("dummy-password-for-timing-equalization");
     }
 
     @Transactional
@@ -44,10 +47,12 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest req) {
-        User user = users.findByEmail(normalize(req.email()))
-                .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
-                .filter(User::isEnabled)
-                .orElseThrow(InvalidCredentialsException::new);
+        User user = users.findByEmail(normalize(req.email())).orElse(null);
+        String hash = user != null ? user.getPasswordHash() : dummyHash;
+        boolean passwordOk = passwordEncoder.matches(req.password(), hash);
+        if (user == null || !passwordOk || !user.isEnabled()) {
+            throw new InvalidCredentialsException();
+        }
         return toAuthResponse(user);
     }
 
