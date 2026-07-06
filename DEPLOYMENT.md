@@ -56,6 +56,10 @@ Spring Boot (Java) can be memory-hungry. On a 4GB VPS, you must restrict the JVM
 In your Dockerfile or docker-compose.yml, set the Java options:
 JAVA_OPTS="-Xms512m -Xmx1500m -XX:MaxRAM=2g"
 This forces Spring Boot to use a maximum of 1.5GB RAM, leaving enough for Postgres and the OS.
+## Required secrets
+- `JWT_SECRET` — **required**; HS256 signing secret, ≥ 32 bytes of randomness
+  (e.g. `openssl rand -hex 32`). The backend refuses to start without it. Set it
+  for local dev too: `export JWT_SECRET=$(openssl rand -hex 32)`.
 C. Monitoring & Alerts
 You need to know if the site goes down before the cafe owner calls you.
 Use Uptime Kuma (you can self-host it on the same Hetzner VPS via Docker). It’s free, beautiful, and can send alerts to Telegram, Discord, or Email if your bakery site goes offline.

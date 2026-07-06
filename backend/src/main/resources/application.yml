@@ -45,8 +45,9 @@ r2:
 
 security:
   jwt:
-    # HS256 secret, must be >= 32 bytes. Override in prod via JWT_SECRET.
-    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+    # HS256 secret, REQUIRED, must be >= 32 bytes. The app refuses to start without it.
+    # Local dev: export JWT_SECRET before running (see DEPLOYMENT.md).
+    secret: ${JWT_SECRET:}
     expiry: ${JWT_EXPIRY:24h}
 
 admin:

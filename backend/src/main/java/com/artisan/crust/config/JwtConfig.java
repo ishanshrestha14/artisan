@@ -19,7 +19,17 @@ import java.nio.charset.StandardCharsets;
 public class JwtConfig {
 
     private static SecretKey key(JwtProperties props) {
-        return new SecretKeySpec(props.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        String secret = props.secret();
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is not set. Refusing to start without a signing secret.");
+        }
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) {
+            throw new IllegalStateException(
+                    "JWT_SECRET must be at least 32 bytes for HS256 (got " + bytes.length + ").");
+        }
+        return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
     @Bean
