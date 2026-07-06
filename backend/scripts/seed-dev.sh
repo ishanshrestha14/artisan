@@ -16,7 +16,7 @@ BASE_URL="${BASE_URL:-http://localhost:8080}"
 : "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD (bootstrap admin password)}"
 command -v jq >/dev/null || { echo "jq is required (brew install jq)"; exit 1; }
 
-echo "Logging in as $ADMIN_EMAIL at $BASE_URL…"
+echo "Logging in as $ADMIN_EMAIL at $BASE_URL..."
 TOKEN=$(curl -sf -X POST "$BASE_URL/api/v1/auth/login" \
   -H 'Content-Type: application/json' \
   -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}" | jq -r .token) ||
@@ -58,13 +58,13 @@ product() {
 
 U="https://images.unsplash.com"
 
-echo "Seeding categories…"
+echo "Seeding categories..."
 BREADS=$(category breads "Breads" "Naturally leavened loaves, baked dark and crackly." "$U/photo-1509440159596-0249088772ff?w=1200&q=80")
 PASTRIES=$(category pastries "Pastries" "Laminated, buttery, and gone by noon." "$U/photo-1555507036-ab1f4038808a?w=1200&q=80")
 CAKES=$(category cakes "Cakes" "Celebration cakes and everyday slices." "$U/photo-1578985545062-69928b1d9587?w=1200&q=80")
 COOKIES=$(category cookies "Cookies" "Crisp edges, soft middles." "$U/photo-1499636136210-6f4ee915583e?w=1200&q=80")
 
-echo "Seeding products…"
+echo "Seeding products..."
 product "$BREADS" country-sourdough "Country Sourdough" 450 12 \
   "A 48-hour fermented boule with a deep amber crust and open, tangy crumb." \
   "Stoneground wheat flour, water, sea salt, sourdough culture" "Gluten" \
@@ -101,15 +101,15 @@ product "$CAKES" lemon-drizzle-loaf "Lemon Drizzle Loaf" 900 6 \
   "Buttery loaf soaked in sharp lemon syrup." \
   "Flour, butter, eggs, sugar, lemon zest and juice" "Gluten, dairy, egg" \
   "$U/photo-1464349095431-e9a21285b5f3?w=1200&q=80"
-product "$COOKIES" chocolate-chip-cookies "Chocolate Chip Cookies (box of 6)" 400 30 \
+product "$COOKIES" chocolate-chip-cookies-box-of-6 "Chocolate Chip Cookies (box of 6)" 400 30 \
   "Brown-butter dough, dark chocolate chunks, flaky salt." \
   "Flour, butter, dark chocolate, brown sugar, eggs, sea salt" "Gluten, dairy, egg" \
   "$U/photo-1499636136210-6f4ee915583e?w=1200&q=80"
-product "$COOKIES" oatmeal-raisin-cookies "Oatmeal Raisin Cookies (box of 6)" 380 15 \
+product "$COOKIES" oatmeal-raisin-cookies-box-of-6 "Oatmeal Raisin Cookies (box of 6)" 380 15 \
   "Chewy oats, plump raisins, warm spice." \
   "Oats, flour, butter, raisins, cinnamon, eggs" "Gluten, dairy, egg" \
   "$U/photo-1499636136210-6f4ee915583e?w=1200&q=80"
-product "$COOKIES" almond-biscotti "Almond Biscotti (box of 8)" 420 10 \
+product "$COOKIES" almond-biscotti-box-of-8 "Almond Biscotti (box of 8)" 420 10 \
   "Twice-baked, espresso-ready, packed with toasted almonds." \
   "Flour, almonds, eggs, sugar, orange zest" "Gluten, egg, tree nuts" \
   "$U/photo-1499636136210-6f4ee915583e?w=1200&q=80"
