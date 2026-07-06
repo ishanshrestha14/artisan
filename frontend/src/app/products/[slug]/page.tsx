@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProduct } from "@/lib/api";
+import { ApiUnavailableError, getProduct } from "@/lib/api";
+import { ApiOffline } from "@/components/api-offline";
+import type { ProductDetail } from "@/lib/types";
 import { ImageGallery } from "@/components/image-gallery";
 import { ImageFallback } from "@/components/image-fallback";
 import { formatPrice } from "@/lib/format";
@@ -15,9 +17,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
-  if (!product) return { title: "Not found" };
-  return { title: product.name, description: product.description ?? undefined };
+  try {
+    const product = await getProduct(slug);
+    if (!product) return { title: "Not found" };
+    return { title: product.name, description: product.description ?? undefined };
+  } catch (err) {
+    // Metadata is best-effort; the page body renders the offline state.
+    if (err instanceof ApiUnavailableError) return { title: "Products" };
+    throw err;
+  }
 }
 
 export default async function ProductDetailPage({
@@ -26,7 +34,15 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  let product: ProductDetail | null;
+  try {
+    product = await getProduct(slug);
+  } catch (err) {
+    if (err instanceof ApiUnavailableError) {
+      return <ApiOffline retryHref={`/products/${encodeURIComponent(slug)}`} />;
+    }
+    throw err;
+  }
   if (!product) notFound();
 
   return (

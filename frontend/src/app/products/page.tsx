@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCategories, getProducts } from "@/lib/api";
+import { ApiUnavailableError, getCategories, getProducts } from "@/lib/api";
+import { ApiOffline } from "@/components/api-offline";
+import type { Category, PagedResponse, ProductSummary } from "@/lib/types";
 import { CategoryChips } from "@/components/category-chips";
 import { SearchBox } from "@/components/search-box";
 import { ProductCard } from "@/components/product-card";
@@ -36,10 +38,23 @@ export default async function ProductsPage({
   const params = await searchParams;
   const page = Math.max(0, Number.parseInt(params.page ?? "0", 10) || 0);
 
-  const [categories, products] = await Promise.all([
-    getCategories(),
-    getProducts({ category: params.category, q: params.q, page }),
-  ]);
+  let categories: Category[];
+  let products: PagedResponse<ProductSummary>;
+  try {
+    [categories, products] = await Promise.all([
+      getCategories(),
+      getProducts({ category: params.category, q: params.q, page }),
+    ]);
+  } catch (err) {
+    if (err instanceof ApiUnavailableError) {
+      return (
+        <ApiOffline
+          retryHref={productsHref({ category: params.category, q: params.q, page })}
+        />
+      );
+    }
+    throw err;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">

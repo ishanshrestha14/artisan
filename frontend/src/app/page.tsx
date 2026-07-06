@@ -1,15 +1,24 @@
 import Link from "next/link";
-import { getCategories, getProducts } from "@/lib/api";
+import { ApiUnavailableError, getCategories, getProducts } from "@/lib/api";
+import { ApiOffline } from "@/components/api-offline";
 import { CategoryTile } from "@/components/category-tile";
 import { ProductCard } from "@/components/product-card";
+import type { Category, PagedResponse, ProductSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, featured] = await Promise.all([
-    getCategories(),
-    getProducts({ size: 4 }),
-  ]);
+  let categories: Category[];
+  let featured: PagedResponse<ProductSummary>;
+  try {
+    [categories, featured] = await Promise.all([
+      getCategories(),
+      getProducts({ size: 4 }),
+    ]);
+  } catch (err) {
+    if (err instanceof ApiUnavailableError) return <ApiOffline retryHref="/" />;
+    throw err;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
