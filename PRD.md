@@ -164,12 +164,12 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 
 ## 8. Project Roadmap & Milestones
 
-### Phase 1: Foundation & Core Catalog (Weeks 1-3)
+### Phase 1: Foundation & Core Catalog (Weeks 1-3) — ✅ COMPLETE (2026-07-07)
 
 - ✅ Setup Spring Boot project, PostgreSQL, and Docker. _(Shipped 2026-06-24.)_
-- ⏳ Implement User Authentication (JWT) and Role-Based Access Control. _(In progress — Phase 2B spec approved 2026-07-06.)_
+- ✅ Implement User Authentication (JWT) and Role-Based Access Control. _(Shipped 2026-07-06 as "Phase 2B": register/login/me, BCrypt, admin namespace locked to ADMIN/STAFF, env-based bootstrap admin, JWT_SECRET required at boot.)_
 - ✅ Build Product and Category CRUD APIs. _(Shipped 2026-06-24 as "Phase 2A", including product-image management and R2 presigned uploads pulled forward from Phase 3.)_
-- ⏳ Develop the Client-side Home page and Product Catalog (with search/filter).
+- ✅ Develop the Client-side Home page and Product Catalog (with search/filter). _(Shipped 2026-07-07: home, /products with filter/search/pagination, product detail with gallery/allergens, branded offline state, dev seed script.)_
 
 ### Phase 2: Cart, Checkout & Order Management (Weeks 4-6)
 
