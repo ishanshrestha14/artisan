@@ -2,10 +2,10 @@
 
 export default function CatalogError({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
@@ -15,7 +15,7 @@ export default function CatalogError({
         {error.digest ? ` (ref: ${error.digest})` : ""}
       </p>
       <button
-        onClick={reset}
+        onClick={() => unstable_retry()}
         className="rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
       >
         Try again
