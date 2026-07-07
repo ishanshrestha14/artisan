@@ -41,14 +41,13 @@ follow the installed versions.
 - **`src/lib/api.ts`** — the only place that talks to the backend. Server-only module
   reading `BACKEND_URL` env (default `http://localhost:8080`). Functions:
   - `getCategories(): Promise<Category[]>` — GET `/api/v1/categories?size=50`, unwraps
-    `PagedResponse.content`; `fetch` option `next: { revalidate: 60 }`
+    `PagedResponse.content`; uncached (pages are force-dynamic; caching deferred to the deployment/caching phase)
   - `getProducts(params: { category?: string; q?: string; page?: number; size?: number }):
     Promise<PagedResponse<ProductSummary>>` — GET `/api/v1/products` with
-    `categorySlug`/`q`/`page`/`size` query params; `cache: "no-store"` (filtered lists
-    must be fresh; cheap query)
+    `categorySlug`/`q`/`page`/`size` query params; uncached (pages are force-dynamic; caching deferred to the deployment/caching phase)
   - `getProduct(slug: string): Promise<ProductDetail | null>` — GET
     `/api/v1/products/{slug}`; returns `null` on 404 (page calls `notFound()`);
-    `next: { revalidate: 60 }`
+    uncached (pages are force-dynamic; caching deferred to the deployment/caching phase)
   - Non-OK responses (other than the 404 case above) throw `ApiUnavailableError`;
     route-level `error.tsx` renders a friendly "kitchen's offline" state with a retry.
 - **URL params are the state.** `/products?category=<slug>&q=<term>&page=<n>` (page is

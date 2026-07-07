@@ -5,6 +5,9 @@ import type {
   ProductSummary,
 } from "@/lib/types";
 
+// All catalog pages are force-dynamic, so every fetch here is effectively
+// no-store; per-fetch cache options were removed as dead config. Fetch/Redis
+// caching is revisited in the deployment/caching phase.
 const BASE_URL = process.env.BACKEND_URL ?? "http://localhost:8080";
 
 export class ApiUnavailableError extends Error {
@@ -31,7 +34,6 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T | null>
 export async function getCategories(): Promise<Category[]> {
   const page = await fetchJson<PagedResponse<Category>>(
     "/api/v1/categories?size=50&sort=name,asc",
-    { next: { revalidate: 60 } },
   );
   return page?.content ?? [];
 }
@@ -46,7 +48,6 @@ export async function getProducts(
   search.set("size", String(params.size ?? 12));
   const page = await fetchJson<PagedResponse<ProductSummary>>(
     `/api/v1/products?${search.toString()}`,
-    { cache: "no-store" },
   );
   if (page === null) throw new ApiUnavailableError("/api/v1/products");
   return page;
@@ -55,6 +56,5 @@ export async function getProducts(
 export async function getProduct(slug: string): Promise<ProductDetail | null> {
   return fetchJson<ProductDetail>(
     `/api/v1/products/${encodeURIComponent(slug)}`,
-    { next: { revalidate: 60 } },
   );
 }

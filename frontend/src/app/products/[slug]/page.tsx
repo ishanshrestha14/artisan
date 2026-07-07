@@ -73,7 +73,7 @@ export default async function ProductDetailPage({
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           {product.images.length > 0 ? (
-            <ImageGallery images={product.images} productName={product.name} />
+            <ImageGallery key={product.id} images={product.images} productName={product.name} />
           ) : (
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border/70">
               <ImageFallback />
