@@ -43,6 +43,21 @@ r2:
   bucket: ${R2_BUCKET:artisan-crust-dev}
   public-base-url: ${R2_PUBLIC_BASE_URL:https://cdn.example.com}
 
+stripe:
+  # Test-mode keys. Real values via env in prod (see DEPLOYMENT.md).
+  secret-key: ${STRIPE_SECRET_KEY:sk_test_dummy}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_dummy}
+  # Stripe does not accept NPR; PaymentIntents are created in this currency.
+  currency: ${STRIPE_CURRENCY:usd}
+  # NPR -> stripe-currency multiplier (demo simplification; a real FX decision is deferred).
+  npr-conversion-rate: ${NPR_TO_STRIPE_RATE:0.0075}
+
+orders:
+  # How long a PENDING order holds its stock reservation before the sweep releases it.
+  reservation-ttl: ${ORDERS_RESERVATION_TTL:PT30M}
+  # How often the expiry sweep runs.
+  sweep-interval: ${ORDERS_SWEEP_INTERVAL:PT5M}
+
 security:
   jwt:
     # HS256 secret, REQUIRED, must be >= 32 bytes. The app refuses to start without it.
