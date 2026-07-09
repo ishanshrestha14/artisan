@@ -20,11 +20,14 @@ class ProductApiTest extends AbstractIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired CategoryRepository categories;
     @Autowired ProductRepository products;
+    @Autowired com.artisan.crust.repository.OrderRepository orders;
 
     private long categoryId;
 
     @BeforeEach
     void setup() {
+        // orders cascade order_items; clear them before products (FK RESTRICT).
+        orders.deleteAll();
         products.deleteAll();
         categories.deleteAll();
         Category c = new Category();

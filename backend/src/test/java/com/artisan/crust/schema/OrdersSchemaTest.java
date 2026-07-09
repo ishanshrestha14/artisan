@@ -1,6 +1,7 @@
 package com.artisan.crust.schema;
 
 import com.artisan.crust.AbstractIntegrationTest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,6 +16,21 @@ class OrdersSchemaTest extends AbstractIntegrationTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    /**
+     * These tests INSERT via raw JDBC (no transactional rollback), so they must clean up
+     * or they pollute later test classes that share the singleton Postgres container —
+     * e.g. leftover products block CategoryApiTest's categories.deleteAll() via the
+     * fk_products_category RESTRICT constraint. Delete in FK-dependency order.
+     */
+    @AfterEach
+    void cleanup() {
+        jdbc.update("DELETE FROM order_items");
+        jdbc.update("DELETE FROM orders");
+        jdbc.update("DELETE FROM products");
+        jdbc.update("DELETE FROM categories");
+        jdbc.update("DELETE FROM users");
+    }
 
     private long insertUser(String email) {
         return jdbc.queryForObject(

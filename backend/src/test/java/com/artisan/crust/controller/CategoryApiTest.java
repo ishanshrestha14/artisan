@@ -17,9 +17,16 @@ class CategoryApiTest extends AbstractIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired CategoryRepository categories;
+    @Autowired com.artisan.crust.repository.ProductRepository products;
+    @Autowired com.artisan.crust.repository.OrderRepository orders;
 
     @BeforeEach
     void clean() {
+        // FK-safe order: orders (cascades order_items) -> products -> categories.
+        // The singleton test container is shared across classes, so leftover products
+        // from any prior test would otherwise block categories.deleteAll() (RESTRICT).
+        orders.deleteAll();
+        products.deleteAll();
         categories.deleteAll();
     }
 

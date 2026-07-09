@@ -25,11 +25,14 @@ class ProductImageApiTest extends AbstractIntegrationTest {
     @Autowired CategoryRepository categories;
     @Autowired ProductRepository products;
     @Autowired ProductImageRepository images;
+    @Autowired com.artisan.crust.repository.OrderRepository orders;
 
     private long productId;
 
     @BeforeEach
     void setup() {
+        // orders cascade order_items; clear them before products (FK RESTRICT).
+        orders.deleteAll();
         images.deleteAll();
         products.deleteAll();
         categories.deleteAll();
