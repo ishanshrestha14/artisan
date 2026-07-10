@@ -4,10 +4,13 @@ import com.artisan.crust.config.StripeProperties;
 import com.artisan.crust.dto.CreateOrderRequest;
 import com.artisan.crust.dto.CreateOrderResult;
 import com.artisan.crust.dto.OrderResponse;
+import com.artisan.crust.dto.OrderSummaryResponse;
+import com.artisan.crust.dto.PagedResponse;
 import com.artisan.crust.entity.Order;
 import com.artisan.crust.entity.OrderItem;
 import com.artisan.crust.entity.Product;
 import com.artisan.crust.entity.User;
+import com.artisan.crust.exception.AccessForbiddenException;
 import com.artisan.crust.exception.InsufficientStockException;
 import com.artisan.crust.exception.ResourceNotFoundException;
 import com.artisan.crust.payment.PaymentGateway;
@@ -15,6 +18,7 @@ import com.artisan.crust.payment.PaymentIntentResult;
 import com.artisan.crust.repository.OrderRepository;
 import com.artisan.crust.repository.ProductRepository;
 import com.artisan.crust.repository.UserRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +95,23 @@ public class OrderService {
         saved.setStripeCurrency(currency);
 
         return new CreateOrderResult(OrderResponse.from(saved), intent.clientSecret());
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<OrderSummaryResponse> listForUser(Long userId, Pageable pageable) {
+        return PagedResponse.from(
+                orders.findByUserIdOrderByCreatedAtDesc(userId, pageable)
+                        .map(OrderSummaryResponse::from));
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getForUser(Long userId, Long orderId) {
+        Order order = orders.findById(orderId)
+                .orElseThrow(() -> ResourceNotFoundException.of("Order", orderId));
+        if (!order.getUser().getId().equals(userId)) {
+            throw new AccessForbiddenException("Order does not belong to the current user");
+        }
+        return OrderResponse.from(order);
     }
 
     private void rejectDuplicateProducts(CreateOrderRequest req) {
