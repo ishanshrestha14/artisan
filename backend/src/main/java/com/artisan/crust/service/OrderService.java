@@ -1,0 +1,113 @@
+package com.artisan.crust.service;
+
+import com.artisan.crust.config.StripeProperties;
+import com.artisan.crust.dto.CreateOrderRequest;
+import com.artisan.crust.dto.CreateOrderResult;
+import com.artisan.crust.dto.OrderResponse;
+import com.artisan.crust.entity.Order;
+import com.artisan.crust.entity.OrderItem;
+import com.artisan.crust.entity.Product;
+import com.artisan.crust.entity.User;
+import com.artisan.crust.exception.InsufficientStockException;
+import com.artisan.crust.exception.ResourceNotFoundException;
+import com.artisan.crust.payment.PaymentGateway;
+import com.artisan.crust.payment.PaymentIntentResult;
+import com.artisan.crust.repository.OrderRepository;
+import com.artisan.crust.repository.ProductRepository;
+import com.artisan.crust.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+
+@Service
+public class OrderService {
+
+    private final OrderRepository orders;
+    private final ProductRepository products;
+    private final UserRepository users;
+    private final PaymentGateway paymentGateway;
+    private final StripeProperties stripeProperties;
+    private final java.time.Duration reservationTtl;
+
+    public OrderService(OrderRepository orders, ProductRepository products, UserRepository users,
+                        PaymentGateway paymentGateway, StripeProperties stripeProperties,
+                        com.artisan.crust.config.OrderProperties orderProperties) {
+        this.orders = orders;
+        this.products = products;
+        this.users = users;
+        this.paymentGateway = paymentGateway;
+        this.stripeProperties = stripeProperties;
+        this.reservationTtl = orderProperties.reservationTtl();
+    }
+
+    @Transactional
+    public CreateOrderResult createOrder(Long userId, CreateOrderRequest req) {
+        rejectDuplicateProducts(req);
+
+        User user = users.findById(userId)
+                .orElseThrow(() -> ResourceNotFoundException.of("User", userId));
+
+        Order order = new Order();
+        order.setUser(user);
+        BigDecimal subtotal = BigDecimal.ZERO;
+
+        for (CreateOrderRequest.Line line : req.items()) {
+            Product product = products.findById(line.productId())
+                    .orElseThrow(() -> ResourceNotFoundException.of("Product", line.productId()));
+            if (!product.isActive()) {
+                throw new IllegalArgumentException("Product is not available: " + product.getName());
+            }
+            int reserved = products.reserveStock(product.getId(), line.quantity());
+            if (reserved == 0) {
+                throw new InsufficientStockException(product.getName());
+            }
+            OrderItem item = new OrderItem();
+            item.setProduct(product);
+            item.setProductName(product.getName());
+            item.setUnitPrice(product.getPrice());
+            item.setQuantity(line.quantity());
+            order.addItem(item);
+            subtotal = subtotal.add(product.getPrice().multiply(BigDecimal.valueOf(line.quantity())));
+        }
+
+        order.setSubtotal(subtotal);
+        order.setTotalAmount(subtotal);
+        order.setExpiresAt(Instant.now().plus(reservationTtl));
+
+        Order saved = orders.saveAndFlush(order);
+
+        long amountMinor = toStripeMinorUnits(saved.getTotalAmount());
+        String currency = stripeProperties.currency();
+        PaymentIntentResult intent = paymentGateway.createPaymentIntent(
+                saved.getId(), amountMinor, currency);
+
+        saved.setStripePaymentIntentId(intent.id());
+        saved.setStripeAmountMinor(amountMinor);
+        saved.setStripeCurrency(currency);
+
+        return new CreateOrderResult(OrderResponse.from(saved), intent.clientSecret());
+    }
+
+    private void rejectDuplicateProducts(CreateOrderRequest req) {
+        Set<Long> seen = new HashSet<>();
+        for (CreateOrderRequest.Line line : req.items()) {
+            if (!seen.add(line.productId())) {
+                throw new IllegalArgumentException("Duplicate productId in order: " + line.productId());
+            }
+        }
+    }
+
+    /** NPR total -> minor units of the Stripe currency (demo conversion). */
+    private long toStripeMinorUnits(BigDecimal nprAmount) {
+        return nprAmount
+                .multiply(stripeProperties.nprConversionRate())
+                .multiply(BigDecimal.valueOf(100))
+                .setScale(0, RoundingMode.HALF_UP)
+                .longValueExact();
+    }
+}
