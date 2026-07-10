@@ -47,12 +47,20 @@ class OrderApiTest extends AbstractIntegrationTest {
     private long userId;
     private long productId;
 
-    @BeforeEach
-    void setup() {
+    // FK-safe teardown so leftover orders don't block user-deleting tests (AuthApiTest,
+    // SecurityRulesTest) that share the singleton Postgres container. orders cascades
+    // order_items; delete in dependency order.
+    @org.junit.jupiter.api.AfterEach
+    void cleanup() {
         orders.deleteAll();
         products.deleteAll();
         categories.deleteAll();
         users.deleteAll();
+    }
+
+    @BeforeEach
+    void setup() {
+        cleanup();
 
         User u = new User();
         u.setEmail("buyer@t.local");
