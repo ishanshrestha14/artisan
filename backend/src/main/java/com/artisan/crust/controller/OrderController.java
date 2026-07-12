@@ -6,6 +6,8 @@ import com.artisan.crust.dto.OrderResponse;
 import com.artisan.crust.dto.OrderSummaryResponse;
 import com.artisan.crust.dto.PagedResponse;
 import com.artisan.crust.service.OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Orders", description = "Customer order placement and history")
 @RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {
@@ -30,6 +33,8 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+    @Operation(summary = "Create an order",
+            description = "Reserves stock, creates a Stripe PaymentIntent, returns the order and client secret.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CreateOrderResult create(@AuthenticationPrincipal Jwt jwt,

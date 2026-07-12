@@ -60,6 +60,26 @@ This forces Spring Boot to use a maximum of 1.5GB RAM, leaving enough for Postgr
 - `JWT_SECRET` — **required**; HS256 signing secret, ≥ 32 bytes of randomness
   (e.g. `openssl rand -hex 32`). The backend refuses to start without it. Set it
   for local dev too: `export JWT_SECRET=$(openssl rand -hex 32)`.
+
+### Payments & Orders (Phase 2)
+
+The backend integrates Stripe (test mode) for checkout. Set these in the backend
+environment (dummy defaults let the app boot and tests run without a real account):
+
+| Variable | Purpose | Example |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | Stripe test secret key | `sk_test_...` |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the `/api/v1/payments/stripe/webhook` endpoint | `whsec_...` |
+| `STRIPE_CURRENCY` | Currency sent to Stripe (Stripe does not accept NPR) | `usd` |
+| `NPR_TO_STRIPE_RATE` | NPR → `STRIPE_CURRENCY` multiplier for the demo | `0.0075` |
+| `ORDERS_RESERVATION_TTL` | How long a PENDING order holds reserved stock (ISO-8601 duration) | `PT30M` |
+| `ORDERS_SWEEP_INTERVAL` | Expiry-sweep cadence (ISO-8601 duration) | `PT5M` |
+
+Stock is reserved when an order is created and released by the webhook (on
+payment failure/cancellation) or by the scheduled sweep once `ORDERS_RESERVATION_TTL`
+elapses. Configure the Stripe webhook to POST `payment_intent.succeeded`,
+`payment_intent.payment_failed`, and `payment_intent.canceled` to
+`/api/v1/payments/stripe/webhook`.
 C. Monitoring & Alerts
 You need to know if the site goes down before the cafe owner calls you.
 Use Uptime Kuma (you can self-host it on the same Hetzner VPS via Docker). It’s free, beautiful, and can send alerts to Telegram, Discord, or Email if your bakery site goes offline.

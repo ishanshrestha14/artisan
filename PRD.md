@@ -174,6 +174,10 @@ _Chosen to align with enterprise standards and FAANG-level backend development._
 ### Phase 2: Cart, Checkout & Order Management (Weeks 4-6)
 
 - Implement Shopping Cart logic and API.
+- ✅ Orders domain foundation + Stripe payment integration. _(Shipped 2026-07-08:
+  orders + order_items schema, atomic stock reservation, webhook-authoritative
+  PaymentIntent confirmation, scheduled reservation-expiry sweep, customer + admin
+  order APIs. Delivery/time-slots deferred to a later sub-project; pickup-style only.)_
 - Build Checkout flow with Date/Time slot selection.
 - Integrate Payment Gateway (Stripe for testing, eSewa/Khalti sandbox).
 - Build Admin Dashboard layout and Order Management module (List view, status updates).
