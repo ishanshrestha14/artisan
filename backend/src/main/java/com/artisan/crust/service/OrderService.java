@@ -8,6 +8,8 @@ import com.artisan.crust.dto.OrderSummaryResponse;
 import com.artisan.crust.dto.PagedResponse;
 import com.artisan.crust.entity.Order;
 import com.artisan.crust.entity.OrderItem;
+import com.artisan.crust.entity.OrderStatus;
+import com.artisan.crust.entity.PaymentStatus;
 import com.artisan.crust.entity.Product;
 import com.artisan.crust.entity.User;
 import com.artisan.crust.exception.AccessForbiddenException;
@@ -15,6 +17,7 @@ import com.artisan.crust.exception.InsufficientStockException;
 import com.artisan.crust.exception.ResourceNotFoundException;
 import com.artisan.crust.payment.PaymentGateway;
 import com.artisan.crust.payment.PaymentIntentResult;
+import com.artisan.crust.payment.StripeEvent;
 import com.artisan.crust.repository.OrderRepository;
 import com.artisan.crust.repository.ProductRepository;
 import com.artisan.crust.repository.UserRepository;
@@ -112,6 +115,33 @@ public class OrderService {
             throw new AccessForbiddenException("Order does not belong to the current user");
         }
         return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public void handleStripeEvent(StripeEvent event) {
+        if (event.paymentIntentId() == null) {
+            return;
+        }
+        Order order = orders.findByStripePaymentIntentId(event.paymentIntentId()).orElse(null);
+        if (order == null) {
+            return; // event for an unknown/foreign intent — acknowledge and ignore
+        }
+        switch (event.type()) {
+            case "payment_intent.succeeded" ->
+                    orders.transitionFromPending(order.getId(), OrderStatus.CONFIRMED, PaymentStatus.PAID);
+            case "payment_intent.payment_failed", "payment_intent.canceled" -> {
+                int updated = orders.transitionFromPending(
+                        order.getId(), OrderStatus.CANCELLED, PaymentStatus.FAILED);
+                if (updated == 1) {
+                    for (OrderItem item : order.getItems()) {
+                        products.releaseStock(item.getProduct().getId(), item.getQuantity());
+                    }
+                }
+            }
+            default -> {
+                // ignore unrelated events
+            }
+        }
     }
 
     private void rejectDuplicateProducts(CreateOrderRequest req) {

@@ -38,7 +38,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
-                                "/api/v1/auth/login")
+                                "/api/v1/auth/login",
+                                "/api/v1/payments/stripe/webhook")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/health",
