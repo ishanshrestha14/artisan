@@ -30,6 +30,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -171,6 +172,25 @@ public class OrderService {
         }
         order.setStatus(target);
         return OrderResponse.from(orders.saveAndFlush(order));
+    }
+
+    /** Cancels expired PENDING reservations and returns their stock. Returns how many were expired. */
+    @Transactional
+    public int expireStaleReservations() {
+        List<Order> stale = orders.findByStatusAndExpiresAtBefore(OrderStatus.PENDING, Instant.now());
+        int expired = 0;
+        for (Order order : stale) {
+            paymentGateway.cancelPaymentIntent(order.getStripePaymentIntentId());
+            int updated = orders.transitionFromPending(
+                    order.getId(), OrderStatus.CANCELLED, PaymentStatus.FAILED);
+            if (updated == 1) {
+                for (OrderItem item : order.getItems()) {
+                    products.releaseStock(item.getProduct().getId(), item.getQuantity());
+                }
+                expired++;
+            }
+        }
+        return expired;
     }
 
     private void rejectDuplicateProducts(CreateOrderRequest req) {
