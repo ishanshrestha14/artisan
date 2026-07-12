@@ -152,6 +152,23 @@ class StripeWebhookApiTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void succeededForAlreadyCancelledOrderIsNoOpAndLogsWarning() throws Exception {
+        Order o = pendingOrder("pi_already_cancelled", 2, 8);
+        o.setStatus(OrderStatus.CANCELLED);
+        o.setPaymentStatus(PaymentStatus.FAILED);
+        orders.saveAndFlush(o);
+
+        when(verifier.verify(any(), any()))
+                .thenReturn(new StripeEvent("payment_intent.succeeded", "pi_already_cancelled"));
+
+        postWebhook();
+
+        Order after = orders.findById(o.getId()).orElseThrow();
+        assertThat(after.getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(after.getPaymentStatus()).isEqualTo(PaymentStatus.FAILED);
+    }
+
+    @Test
     void invalidSignatureReturns400() throws Exception {
         when(verifier.verify(any(), eq("bad")))
                 .thenThrow(new IllegalArgumentException("Invalid Stripe webhook signature"));

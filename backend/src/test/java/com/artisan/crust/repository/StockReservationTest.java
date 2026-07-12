@@ -3,6 +3,7 @@ package com.artisan.crust.repository;
 import com.artisan.crust.AbstractIntegrationTest;
 import com.artisan.crust.entity.Category;
 import com.artisan.crust.entity.Product;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,12 @@ class StockReservationTest extends AbstractIntegrationTest {
         p.setCategory(c);
         p.setStockQuantity(1);
         productId = products.save(p).getId();
+    }
+
+    @AfterEach
+    void teardown() {
+        products.deleteAll();
+        categories.deleteAll();
     }
 
     @Test

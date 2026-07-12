@@ -58,6 +58,7 @@ public class Order extends BaseEntity {
     private Instant expiresAt;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 100)
     private List<OrderItem> items = new ArrayList<>();
 
     public void addItem(OrderItem item) {

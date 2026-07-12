@@ -37,6 +37,8 @@ import java.util.Set;
 @Service
 public class OrderService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OrderService.class);
+
     private static final Map<OrderStatus, Set<OrderStatus>> LEGAL_TRANSITIONS = Map.of(
             OrderStatus.CONFIRMED, Set.of(OrderStatus.BAKING, OrderStatus.CANCELLED),
             OrderStatus.BAKING, Set.of(OrderStatus.READY, OrderStatus.CANCELLED),
@@ -138,8 +140,14 @@ public class OrderService {
             return; // event for an unknown/foreign intent — acknowledge and ignore
         }
         switch (event.type()) {
-            case "payment_intent.succeeded" ->
-                    orders.transitionFromPending(order.getId(), OrderStatus.CONFIRMED, PaymentStatus.PAID);
+            case "payment_intent.succeeded" -> {
+                int updated = orders.transitionFromPending(order.getId(), OrderStatus.CONFIRMED, PaymentStatus.PAID);
+                if (updated == 0) {
+                    log.warn("Stripe payment_intent.succeeded for order {} (intent {}) that was no longer PENDING (status={}). "
+                            + "Customer may have been charged for a cancelled/expired order — manual reconciliation required.",
+                            order.getId(), event.paymentIntentId(), order.getStatus());
+                }
+            }
             case "payment_intent.payment_failed", "payment_intent.canceled" -> {
                 int updated = orders.transitionFromPending(
                         order.getId(), OrderStatus.CANCELLED, PaymentStatus.FAILED);
