@@ -14,6 +14,7 @@ import com.artisan.crust.entity.Product;
 import com.artisan.crust.entity.User;
 import com.artisan.crust.exception.AccessForbiddenException;
 import com.artisan.crust.exception.InsufficientStockException;
+import com.artisan.crust.exception.InvalidOrderTransitionException;
 import com.artisan.crust.exception.ResourceNotFoundException;
 import com.artisan.crust.payment.PaymentGateway;
 import com.artisan.crust.payment.PaymentIntentResult;
@@ -29,10 +30,19 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 @Service
 public class OrderService {
+
+    private static final Map<OrderStatus, Set<OrderStatus>> LEGAL_TRANSITIONS = Map.of(
+            OrderStatus.CONFIRMED, Set.of(OrderStatus.BAKING, OrderStatus.CANCELLED),
+            OrderStatus.BAKING, Set.of(OrderStatus.READY, OrderStatus.CANCELLED),
+            OrderStatus.READY, Set.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED),
+            OrderStatus.PENDING, Set.of(),
+            OrderStatus.COMPLETED, Set.of(),
+            OrderStatus.CANCELLED, Set.of());
 
     private final OrderRepository orders;
     private final ProductRepository products;
@@ -142,6 +152,25 @@ public class OrderService {
                 // ignore unrelated events
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<OrderSummaryResponse> listForAdmin(OrderStatus statusFilter, Pageable pageable) {
+        var page = (statusFilter == null)
+                ? orders.findAllByOrderByCreatedAtDesc(pageable)
+                : orders.findByStatusOrderByCreatedAtDesc(statusFilter, pageable);
+        return PagedResponse.from(page.map(OrderSummaryResponse::from));
+    }
+
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatus target) {
+        Order order = orders.findById(orderId)
+                .orElseThrow(() -> ResourceNotFoundException.of("Order", orderId));
+        if (!LEGAL_TRANSITIONS.getOrDefault(order.getStatus(), Set.of()).contains(target)) {
+            throw new InvalidOrderTransitionException(order.getStatus(), target);
+        }
+        order.setStatus(target);
+        return OrderResponse.from(orders.saveAndFlush(order));
     }
 
     private void rejectDuplicateProducts(CreateOrderRequest req) {
